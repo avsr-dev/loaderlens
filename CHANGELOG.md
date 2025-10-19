@@ -1,0 +1,25 @@
+# Changelog
+
+## 0.3.0 — 2026-03-08
+
+- `loaderlens_core` package split out of the plugin: hash functions, table
+  builder, blob scanner, seed wordlist — importable without IDA.
+- Wordlist support: `LOADERLENS_WORDLIST` environment variable, `dll!Name`
+  syntax parsed and folded to lowercase DLL names.
+- CLI (`python -m loaderlens_core`): `--name`, hex values, `--algo`,
+  `--wordlist`.
+- Plugin comments are idempotent and appended to existing comments instead
+  of overwriting them.
+- Expanded seed list (ntdll, winhttp, psapi, iphlpapi, dbghelp).
+
+## 0.2.0 — 2025-12-14
+
+- `djb2_xor`, `djb2`, `crc32` algorithms added alongside ROR13-add and
+  FNV-1a 32/64.
+- Lowercase name variants indexed automatically.
+- Sign-extended 32-bit immediate lookups fixed (high dword `0xffffffff`).
+
+## 0.1.0 — 2025-10-19
+
+- Initial IDA plugin: Shift+L resolves ROR13-add and FNV-1a hashes in the
+  current function, comments each hit, logs to the Output window.
