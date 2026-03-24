@@ -2,7 +2,7 @@
 
 Supported: ROR13-add (Metasploit shellcode style), FNV-1a 32/64, CRC32
 (zlib semantics) and djb2 (add and xor variants). Every API name is indexed
-as written and lowercased — most loader hash tables fold to lowercase.
+as written and lowercased - most loader hash tables fold to lowercase.
 """
 
 from __future__ import annotations

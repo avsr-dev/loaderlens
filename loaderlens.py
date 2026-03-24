@@ -1,4 +1,4 @@
-"""LoaderLens — IDA Pro plugin resolving hashed WinAPI imports.
+"""LoaderLens - IDA Pro plugin resolving hashed WinAPI imports.
 
 Install: copy this file and the `loaderlens_core/` folder into your IDA
 plugins directory (for example `~/.idapro/plugins/`). Restart IDA, open a

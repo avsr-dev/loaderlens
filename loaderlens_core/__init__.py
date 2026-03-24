@@ -1,4 +1,4 @@
-"""loaderlens core — API hash resolution shared by the IDA plugin and CLI.
+"""loaderlens core - API hash resolution shared by the IDA plugin and CLI.
 
 Kept free of IDA imports so the tables and resolvers can be unit-tested and
 used offline.

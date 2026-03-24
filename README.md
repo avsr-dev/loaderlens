@@ -11,7 +11,7 @@ hash lookups instead of an import table.
 
 | Algorithm | Width | Notes |
 |---|---|---|
-| `ror13_add` | 32 | `h = ror(h, 13); h += byte` — Metasploit-style shellcode hash |
+| `ror13_add` | 32 | `h = ror(h, 13); h += byte` - Metasploit-style shellcode hash |
 | `fnv1a32` | 32 | FNV-1a, offset `0x811c9dc5`, prime `0x01000193` |
 | `fnv1a64` | 64 | FNV-1a, offset `0xcbf29ce484222325`, prime `0x100000001b3` |
 | `crc32` | 32 | zlib CRC32 of the raw name bytes |
@@ -139,4 +139,4 @@ scanning, the wordlist parser and the CLI. The plugin file is syntax-checked
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT - see [LICENSE](LICENSE).
