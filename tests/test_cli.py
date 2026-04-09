@@ -1,9 +1,13 @@
 import contextlib
 import io
+import json
+import struct
+import tempfile
 import unittest
+from pathlib import Path
 
 from loaderlens_core.__main__ import main
-from loaderlens_core.hashes import compute
+from loaderlens_core.hashes import compute, ror13_add
 
 
 def run_cli(argv):
@@ -53,6 +57,51 @@ class CliTests(unittest.TestCase):
         code, out, _ = run_cli([])
         self.assertEqual(code, 1)
         self.assertIn("usage", out.lower())
+
+
+class ScanCliTests(unittest.TestCase):
+    def _blob(self):
+        return struct.pack("<IIII", 0x11223344, ror13_add("VirtualAlloc"), 0, ror13_add("LoadLibraryA"))
+
+    def test_scan_file_reports_offsets_and_names(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "table.bin"
+            path.write_bytes(self._blob())
+            code, out, err = run_cli(["--scan", str(path), "--algo", "ror13_add"])
+        self.assertEqual(code, 0)
+        self.assertIn("0x00000004  0x91afca54  ror13_add -> kernel32.dll!VirtualAlloc", out)
+        self.assertIn("0x0000000c  0xec0e4e8e  ror13_add -> kernel32.dll!LoadLibraryA", out)
+        self.assertIn("2 hit(s) in 16 bytes", err)
+
+    def test_scan_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "table.bin"
+            path.write_bytes(self._blob())
+            code, out, _ = run_cli(["--scan", str(path), "--algo", "ror13_add", "--json"])
+        self.assertEqual(code, 0)
+        payload = json.loads(out)
+        self.assertEqual(payload["bits"], 32)
+        self.assertEqual([hit["offset"] for hit in payload["hits"]], [4, 12])
+        self.assertEqual(payload["hits"][0]["value"], "0x91afca54")
+        self.assertEqual(payload["hits"][0]["matches"][0]["label"], "kernel32.dll!VirtualAlloc")
+
+    def test_scan_limit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "table.bin"
+            path.write_bytes(self._blob())
+            code, out, _ = run_cli(["--scan", str(path), "--algo", "ror13_add", "--limit", "1", "--json"])
+        self.assertEqual(code, 0)
+        self.assertEqual(len(json.loads(out)["hits"]), 1)
+
+    def test_scan_missing_file_exits_2(self):
+        code, _, err = run_cli(["--scan", "does-not-exist.bin"])
+        self.assertEqual(code, 2)
+        self.assertIn("does-not-exist.bin", err)
+
+    def test_scan_rejects_name_flag(self):
+        code, _, err = run_cli(["--scan", "x.bin", "--name", "LoadLibraryA"])
+        self.assertEqual(code, 2)
+        self.assertIn("cannot be combined", err)
 
 
 if __name__ == "__main__":

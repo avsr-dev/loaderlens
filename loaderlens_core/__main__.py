@@ -7,9 +7,11 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+from pathlib import Path
 
-from .hashes import HASH_SPECS, build_table, compute
+from .hashes import HASH_SPECS, build_table, compute, scan_blob
 from .winapi import entries_with_extra, load_wordlist
 
 
@@ -26,7 +28,58 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--name", help="print every algorithm's hash for this API name")
     parser.add_argument("--wordlist", help="extra API names, one per line (Name or dll!Name)")
     parser.add_argument("--algo", action="append", choices=[spec.name for spec in HASH_SPECS])
+    parser.add_argument("--scan", metavar="PATH", help="scan a raw dump for hash constants ('-' reads stdin)")
+    parser.add_argument("--bits", type=int, choices=(32, 64), default=32, help="word size for --scan")
+    parser.add_argument("--endian", choices=("little", "big"), default="little")
+    parser.add_argument("--limit", type=int, default=1000, help="maximum hits reported by --scan")
+    parser.add_argument("--json", action="store_true", help="JSON output for --scan")
     args = parser.parse_args(argv)
+
+    if args.scan is not None:
+        if args.name:
+            print("--scan cannot be combined with --name", file=sys.stderr)
+            return 2
+        try:
+            data = sys.stdin.buffer.read() if args.scan == "-" else Path(args.scan).read_bytes()
+        except OSError as exc:
+            print(f"{args.scan}: {exc}", file=sys.stderr)
+            return 2
+        extra = load_wordlist(args.wordlist) if args.wordlist else None
+        table = build_table(entries_with_extra(extra), algos=args.algo)
+        hits = list(
+            scan_blob(data, table, bits=args.bits, endian=args.endian, limit=max(0, args.limit))
+        )
+        if args.json:
+            payload = {
+                "path": args.scan,
+                "bits": args.bits,
+                "endian": args.endian,
+                "hits": [
+                    {
+                        "offset": hit.offset,
+                        "value": f"0x{hit.value:0{8 if args.bits == 32 else 16}x}",
+                        "matches": [
+                            {
+                                "algo": match.algo,
+                                "name": match.name,
+                                "dll": match.dll,
+                                "variant": match.variant,
+                                "label": match.label,
+                            }
+                            for match in hit.matches
+                        ],
+                    }
+                    for hit in hits
+                ],
+            }
+            print(json.dumps(payload, indent=2))
+            return 0
+        width = 8 if args.bits == 32 else 16
+        for hit in hits:
+            labels = ", ".join(f"{m.algo} -> {m.label}" for m in hit.matches)
+            print(f"0x{hit.offset:08x}  0x{hit.value:0{width}x}  {labels}")
+        print(f"{len(hits)} hit(s) in {len(data)} bytes", file=sys.stderr)
+        return 0
 
     if args.name:
         for spec in HASH_SPECS:

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- CLI `--scan PATH` walks a dumped table or raw blob for 32/64-bit hash
+  constants (`--bits`, `--endian`, `--limit`, `--json`; `-` reads stdin).
+
 ## 0.3.0 - 2026-03-08
 
 - `loaderlens_core` package split out of the plugin: hash functions, table

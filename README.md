@@ -34,6 +34,17 @@ $ python -m loaderlens_core 0xec0e4e8e 0x91afca54 0x0700da41
 
 `--name VirtualAlloc` goes the other way and prints every hash of a name.
 
+For a dumped hash table or data section, `--scan` walks aligned 32- or 64-bit words:
+
+```
+$ python -m loaderlens_core --scan table.bin --algo ror13_add
+0x00000004  0x91afca54  ror13_add -> kernel32.dll!VirtualAlloc
+0x0000000c  0xec0e4e8e  ror13_add -> kernel32.dll!LoadLibraryA
+2 hit(s) in 16 bytes
+```
+
+Options: `--bits 64`, `--endian big`, `--limit N`, `--json`, and `-` as the path to read stdin. Scanning is aligned only (window advances by the word size), so pass the table start, not an offset into it.
+
 ## Hashes
 
 | Name | Computation |
