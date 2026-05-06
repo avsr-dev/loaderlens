@@ -8,12 +8,14 @@ from loaderlens_core.hashes import (
     compute,
     djb2,
     djb2_xor,
+    fnv1_32,
     fnv1a32,
     fnv1a64,
     format_comment,
     ror13_add,
     ror32,
     scan_blob,
+    sdbm,
 )
 
 
@@ -46,6 +48,18 @@ class HashVectorTests(unittest.TestCase):
         self.assertEqual(djb2(""), 5381)
         self.assertEqual(djb2("a"), 177670)
         self.assertEqual(djb2_xor("a"), 5381 * 33 ^ 97)
+
+    def test_sdbm_vectors(self):
+        self.assertEqual(sdbm(""), 0)
+        self.assertEqual(sdbm("a"), 0x61)
+        self.assertEqual(sdbm("hello"), 0x28D19932)
+        self.assertEqual(sdbm("LoadLibraryA"), 0xDF2BBBEC)
+
+    def test_fnv1_vectors(self):
+        self.assertEqual(fnv1_32(""), 0x811C9DC5)
+        self.assertEqual(fnv1_32("a"), 0x050C5D7E)
+        self.assertEqual(fnv1_32("hello"), 0xB6FA7167)
+        self.assertNotEqual(fnv1_32("hello"), fnv1a32("hello"))
 
     def test_case_sensitive_by_default(self):
         self.assertNotEqual(ror13_add("LoadLibraryA"), ror13_add("loadlibrarya"))

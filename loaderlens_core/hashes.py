@@ -1,8 +1,9 @@
 """Hash algorithms and the reverse-lookup table used by loaderlens.
 
-Supported: ROR13-add (Metasploit shellcode style), FNV-1a 32/64, CRC32
-(zlib semantics) and djb2 (add and xor variants). Every API name is indexed
-as written and lowercased - most loader hash tables fold to lowercase.
+Supported: ROR13-add (Metasploit shellcode style), FNV-1a 32/64, FNV-1 32,
+CRC32 (zlib semantics), djb2 (add and xor variants) and sdbm. Every API name
+is indexed as written and lowercased - most loader hash tables fold to
+lowercase.
 """
 
 from __future__ import annotations
@@ -18,9 +19,10 @@ MASK64 = 0xFFFFFFFFFFFFFFFF
 _OFFSETS = {
     "fnv1a32": 0x811C9DC5,
     "fnv1a64": 0xCBF29CE484222325,
+    "fnv1_32": 0x811C9DC5,
     "djb2": 0x1505,
 }
-_PRIMES = {"fnv1a32": 0x01000193, "fnv1a64": 0x100000001B3}
+_PRIMES = {"fnv1a32": 0x01000193, "fnv1a64": 0x100000001B3, "fnv1_32": 0x01000193}
 
 
 @dataclass(frozen=True)
@@ -36,6 +38,8 @@ HASH_SPECS: tuple[HashSpec, ...] = (
     HashSpec("crc32", 32),
     HashSpec("djb2", 32),
     HashSpec("djb2_xor", 32),
+    HashSpec("sdbm", 32),
+    HashSpec("fnv1_32", 32),
 )
 
 
@@ -93,6 +97,21 @@ def djb2_xor(name: str) -> int:
     return value
 
 
+def sdbm(name: str) -> int:
+    value = 0
+    for byte in _as_bytes(name):
+        value = (byte + (value << 6) + (value << 16) - value) & MASK32
+    return value
+
+
+def fnv1_32(name: str) -> int:
+    value = _OFFSETS["fnv1_32"]
+    for byte in _as_bytes(name):
+        value = (value * _PRIMES["fnv1_32"]) & MASK32
+        value ^= byte
+    return value
+
+
 _COMPUTE = {
     "ror13_add": ror13_add,
     "fnv1a32": fnv1a32,
@@ -100,6 +119,8 @@ _COMPUTE = {
     "crc32": crc32,
     "djb2": djb2,
     "djb2_xor": djb2_xor,
+    "sdbm": sdbm,
+    "fnv1_32": fnv1_32,
 }
 
 

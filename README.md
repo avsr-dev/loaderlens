@@ -54,6 +54,10 @@ Options: `--bits 64`, `--endian big`, `--limit N`, `--json`, and `-` as the path
 | `crc32` | zlib CRC32 of the name |
 | `djb2` | `h = h * 33 + byte`, seed 5381 |
 | `djb2_xor` | `h = (h * 33) ^ byte`, seed 5381 |
+| `sdbm` | `h = byte + (h << 6) + (h << 16) - h` |
+| `fnv1_32` | FNV-1 (multiply before xor), 32-bit |
+
+`--list-algos` prints the current set.
 
 Names are hashed as written and in lowercase.
 

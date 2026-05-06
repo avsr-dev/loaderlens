@@ -33,7 +33,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--endian", choices=("little", "big"), default="little")
     parser.add_argument("--limit", type=int, default=1000, help="maximum hits reported by --scan")
     parser.add_argument("--json", action="store_true", help="JSON output for --scan")
+    parser.add_argument("--list-algos", action="store_true", help="print supported algorithms and exit")
     args = parser.parse_args(argv)
+
+    if args.list_algos:
+        for spec in HASH_SPECS:
+            print(f"{spec.name:10s} {spec.bits}-bit")
+        return 0
 
     if args.scan is not None:
         if args.name:

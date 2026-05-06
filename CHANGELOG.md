@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New algorithms `sdbm` and `fnv1_32` (FNV-1, multiply before xor) with test
+  vectors; `--list-algos` prints the supported set.
 - CLI `--scan PATH` walks a dumped table or raw blob for 32/64-bit hash
   constants (`--bits`, `--endian`, `--limit`, `--json`; `-` reads stdin).
 
