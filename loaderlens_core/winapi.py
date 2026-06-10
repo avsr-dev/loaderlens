@@ -117,12 +117,11 @@ def seed_entries() -> Iterator[tuple[str, str]]:
             yield dll, name
 
 
-def load_wordlist(path: str | os.PathLike[str]) -> list[tuple[str, str]]:
-    """Read `Name` or `dll!Name` lines; blanks and `#` comments are ignored."""
-    file_path = Path(path)
+def parse_wordlist(lines: Iterable[str]) -> list[tuple[str, str]]:
+    """Parse `Name` or `dll!Name` lines; blanks and `#` comments are ignored."""
     entries: list[tuple[str, str]] = []
     seen: set[tuple[str, str]] = set()
-    for raw in file_path.read_text(encoding="utf-8", errors="replace").splitlines():
+    for raw in lines:
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
@@ -139,6 +138,15 @@ def load_wordlist(path: str | os.PathLike[str]) -> list[tuple[str, str]]:
             seen.add(key)
             entries.append(key)
     return entries
+
+
+def load_wordlist(path: str | os.PathLike[str]) -> list[tuple[str, str]]:
+    """Read a wordlist file, or stdin when `path` is `-`."""
+    if str(path) == "-":
+        import sys
+
+        return parse_wordlist(sys.stdin.read().splitlines())
+    return parse_wordlist(Path(path).read_text(encoding="utf-8", errors="replace").splitlines())
 
 
 def extra_entries_from_env() -> list[tuple[str, str]]:

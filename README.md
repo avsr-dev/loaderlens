@@ -63,7 +63,11 @@ Names are hashed as written and in lowercase.
 
 ## Adding names
 
-The built-in list has 249 exports from 13 DLLs. For anything else, point `LOADERLENS_WORDLIST` at a text file with one `Name` or `dll!Name` per line, then restart IDA. The command line takes the same file with `--wordlist`.
+The built-in list has 249 exports from 13 DLLs. For anything else, point `LOADERLENS_WORDLIST` at a text file with one `Name` or `dll!Name` per line, then restart IDA. The command line takes the same file with `--wordlist`, or `--wordlist -` to pipe a list on stdin:
+
+```
+$ cat extra.txt | python -m loaderlens_core --wordlist - 0xdeadbeef
+```
 
 ## What it will not do
 

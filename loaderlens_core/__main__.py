@@ -45,6 +45,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.name:
             print("--scan cannot be combined with --name", file=sys.stderr)
             return 2
+        if args.scan == "-" and args.wordlist == "-":
+            print("--scan and --wordlist cannot both read stdin", file=sys.stderr)
+            return 2
         try:
             data = sys.stdin.buffer.read() if args.scan == "-" else Path(args.scan).read_bytes()
         except OSError as exc:

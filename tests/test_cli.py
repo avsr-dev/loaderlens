@@ -5,6 +5,7 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from loaderlens_core.__main__ import main
 from loaderlens_core.hashes import compute, ror13_add
@@ -52,6 +53,18 @@ class CliTests(unittest.TestCase):
         code, _, err = run_cli(["not-hex"])
         self.assertEqual(code, 2)
         self.assertIn("not a hex value", err)
+
+    def test_wordlist_from_stdin(self):
+        value = ror13_add("my_custom_loader_fn")
+        with mock.patch("sys.stdin", io.StringIO("custom.dll!my_custom_loader_fn\n")):
+            code, out, _ = run_cli([hex(value), "--wordlist", "-", "--algo", "ror13_add"])
+        self.assertEqual(code, 0)
+        self.assertIn("custom.dll!my_custom_loader_fn", out)
+
+    def test_scan_rejects_stdin_for_both_inputs(self):
+        code, _, err = run_cli(["--scan", "-", "--wordlist", "-"])
+        self.assertEqual(code, 2)
+        self.assertIn("cannot both read stdin", err)
 
     def test_no_arguments_prints_help(self):
         code, out, _ = run_cli([])

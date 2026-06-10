@@ -1,8 +1,10 @@
+import io
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from loaderlens_core.winapi import SEED_APIS, entries_with_extra, load_wordlist, seed_entries
+from loaderlens_core.winapi import SEED_APIS, entries_with_extra, load_wordlist, parse_wordlist, seed_entries
 
 
 class SeedTests(unittest.TestCase):
@@ -61,6 +63,15 @@ class WordlistTests(unittest.TestCase):
             path = Path(tmp) / "apis.txt"
             path.write_text("KERNEL32!ExitProcess\n", encoding="utf-8")
             self.assertEqual(load_wordlist(path), [("kernel32", "ExitProcess")])
+
+    def test_parse_wordlist_accepts_any_iterable(self):
+        entries = parse_wordlist(["# header", "kernel32!Sleep", "", "custom!Fn", "custom!Fn"])
+        self.assertEqual(entries, [("kernel32", "Sleep"), ("custom", "Fn")])
+
+    def test_dash_reads_stdin(self):
+        with mock.patch("sys.stdin", io.StringIO("kernel32!LoadLibraryA\nfoo!Bar\n")):
+            entries = load_wordlist("-")
+        self.assertEqual(entries, [("kernel32", "LoadLibraryA"), ("foo", "Bar")])
 
     def test_entries_with_extra_appends(self):
         extra = [("", "zzz_custom")]
