@@ -1,7 +1,7 @@
 """Hash algorithms and the reverse-lookup table used by loaderlens.
 
-Supported: ROR13-add (Metasploit shellcode style), FNV-1a 32/64, FNV-1 32,
-CRC32 (zlib semantics), djb2 (add and xor variants) and sdbm. Every API name
+Supported: ROR13-add (Metasploit shellcode style), ROR7-add, FNV-1a 32/64,
+FNV-1 32, CRC32 (zlib semantics), djb2 (add and xor variants) and sdbm. Every API name
 is indexed as written and lowercased - most loader hash tables fold to
 lowercase.
 """
@@ -40,6 +40,7 @@ HASH_SPECS: tuple[HashSpec, ...] = (
     HashSpec("djb2_xor", 32),
     HashSpec("sdbm", 32),
     HashSpec("fnv1_32", 32),
+    HashSpec("ror7_add", 32),
 )
 
 
@@ -59,6 +60,15 @@ def ror13_add(name: str) -> int:
     value = 0
     for byte in _as_bytes(name):
         value = ror32(value, 13)
+        value = (value + byte) & MASK32
+    return value
+
+
+def ror7_add(name: str) -> int:
+    """Same rotation-add scheme with a 7-bit rotate (some shellcode stubs)."""
+    value = 0
+    for byte in _as_bytes(name):
+        value = ror32(value, 7)
         value = (value + byte) & MASK32
     return value
 
@@ -121,6 +131,7 @@ _COMPUTE = {
     "djb2_xor": djb2_xor,
     "sdbm": sdbm,
     "fnv1_32": fnv1_32,
+    "ror7_add": ror7_add,
 }
 
 

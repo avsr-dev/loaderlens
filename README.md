@@ -50,6 +50,7 @@ Options: `--bits 64`, `--endian big`, `--limit N`, `--json`, and `-` as the path
 | Name | Computation |
 |---|---|
 | `ror13_add` | `h = ror(h, 13) + byte`, the Metasploit one |
+| `ror7_add` | same idea with a 7-bit rotate |
 | `fnv1a32`, `fnv1a64` | standard FNV-1a |
 | `crc32` | zlib CRC32 of the name |
 | `djb2` | `h = h * 33 + byte`, seed 5381 |

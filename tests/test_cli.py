@@ -25,7 +25,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("ror13_add", out)
         self.assertIn("0xec0e4e8e", out)
-        self.assertEqual(len(out.strip().splitlines()), 8)
+        self.assertEqual(len(out.strip().splitlines()), 9)
 
     def test_name_with_algo_filter(self):
         code, out, _ = run_cli(["--name", "LoadLibraryA", "--algo", "fnv1a32"])
@@ -76,7 +76,7 @@ class CliTests(unittest.TestCase):
         code, out, _ = run_cli(["--list-algos"])
         self.assertEqual(code, 0)
         lines = out.strip().splitlines()
-        self.assertEqual(len(lines), 8)
+        self.assertEqual(len(lines), 9)
         self.assertIn("sdbm       32-bit", lines)
         self.assertIn("fnv1_32    32-bit", lines)
 

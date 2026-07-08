@@ -14,6 +14,7 @@ from loaderlens_core.hashes import (
     format_comment,
     ror13_add,
     ror32,
+    ror7_add,
     scan_blob,
     sdbm,
 )
@@ -33,6 +34,13 @@ class HashVectorTests(unittest.TestCase):
         self.assertEqual(ror32(1, 1), 0x80000000)
         self.assertEqual(ror32(0x80000000, 31), 1)
         self.assertEqual(ror32(0x12345678, 32), 0x12345678)
+
+    def test_ror7_add_vectors(self):
+        self.assertEqual(ror7_add(""), 0)
+        self.assertEqual(ror7_add("A"), 0x41)
+        self.assertEqual(ror7_add("LoadLibraryA"), 0x0C917432)
+        self.assertEqual(ror7_add("VirtualAlloc"), 0x1EDE5967)
+        self.assertNotEqual(ror7_add("LoadLibraryA"), ror13_add("LoadLibraryA"))
 
     def test_fnv1a_standard_vectors(self):
         self.assertEqual(fnv1a32("hello"), 0x4F9F2CAB)
