@@ -107,6 +107,17 @@ class ScanCliTests(unittest.TestCase):
         self.assertEqual(payload["hits"][0]["value"], "0x91afca54")
         self.assertEqual(payload["hits"][0]["matches"][0]["label"], "kernel32.dll!VirtualAlloc")
 
+    def test_scan_unaligned(self):
+        blob = b"\x00" + struct.pack("<I", ror13_add("VirtualAlloc"))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "table.bin"
+            path.write_bytes(blob)
+            code, out, _ = run_cli(
+                ["--scan", str(path), "--algo", "ror13_add", "--unaligned", "--json"]
+            )
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out)["hits"][0]["offset"], 1)
+
     def test_scan_limit(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "table.bin"

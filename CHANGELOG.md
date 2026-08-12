@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `scan_blob(..., unaligned=True)` and `--scan --unaligned` scan at one-byte
+  stride for tables that do not start on a word boundary.
 - `ror7_add` added for shellcode stubs using a 7-bit rotate-add hash.
 - Wordlists can be piped on stdin with `--wordlist -`; parsing moved into
   `parse_wordlist(lines)` so callers can feed any iterable.

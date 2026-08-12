@@ -248,11 +248,13 @@ def scan_blob(
     bits: int = 32,
     endian: str = "little",
     limit: int = 1000,
+    unaligned: bool = False,
 ) -> Iterator[Hit]:
     """Scan raw bytes for hash constants.
 
-    Intended for dumped lookup tables or data sections. Alignment only (the
-    window advances by the word size) so a 4 MB blob stays cheap; collisions
+    Intended for dumped lookup tables or data sections. By default the window
+    advances by the word size so a 4 MB blob stays cheap; `unaligned=True`
+    advances one byte at a time for tables read at a odd offset. Collisions
     are possible and every candidate is returned, not just the best one.
     """
     if bits not in (32, 64):
@@ -261,9 +263,10 @@ def scan_blob(
         raise ValueError("endian must be 'little' or 'big'")
     prefix = "<" if endian == "little" else ">"
     fmt = prefix + ("I" if bits == 32 else "Q")
-    step = 4 if bits == 32 else 8
+    width = 4 if bits == 32 else 8
+    step = 1 if unaligned else width
     emitted = 0
-    for offset in range(0, len(blob) - step + 1, step):
+    for offset in range(0, len(blob) - width + 1, step):
         (value,) = struct.unpack_from(fmt, blob, offset)
         matches = table.lookup(value)
         if matches:

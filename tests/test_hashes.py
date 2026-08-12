@@ -162,6 +162,13 @@ class ScanBlobTests(unittest.TestCase):
         blob = b"\x00" + struct.pack("<I", ror13_add("VirtualAlloc")) + b"\x00\x00\x00"
         self.assertEqual(list(scan_blob(blob, table)), [])
 
+    def test_unaligned_finds_shifted_constant(self):
+        table = self._table()
+        blob = b"\x00" + struct.pack("<I", ror13_add("VirtualAlloc")) + b"\x00\x00\x00"
+        hits = list(scan_blob(blob, table, unaligned=True))
+        self.assertEqual([hit.offset for hit in hits], [1])
+        self.assertEqual(hits[0].matches[0].name, "VirtualAlloc")
+
     def test_big_endian(self):
         table = self._table()
         blob = struct.pack(">I", ror13_add("VirtualAlloc"))

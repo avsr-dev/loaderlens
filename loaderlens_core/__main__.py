@@ -32,6 +32,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--bits", type=int, choices=(32, 64), default=32, help="word size for --scan")
     parser.add_argument("--endian", choices=("little", "big"), default="little")
     parser.add_argument("--limit", type=int, default=1000, help="maximum hits reported by --scan")
+    parser.add_argument("--unaligned", action="store_true", help="advance --scan one byte at a time")
     parser.add_argument("--json", action="store_true", help="JSON output for --scan")
     parser.add_argument("--list-algos", action="store_true", help="print supported algorithms and exit")
     args = parser.parse_args(argv)
@@ -56,7 +57,14 @@ def main(argv: list[str] | None = None) -> int:
         extra = load_wordlist(args.wordlist) if args.wordlist else None
         table = build_table(entries_with_extra(extra), algos=args.algo)
         hits = list(
-            scan_blob(data, table, bits=args.bits, endian=args.endian, limit=max(0, args.limit))
+            scan_blob(
+                data,
+                table,
+                bits=args.bits,
+                endian=args.endian,
+                limit=max(0, args.limit),
+                unaligned=args.unaligned,
+            )
         )
         if args.json:
             payload = {
