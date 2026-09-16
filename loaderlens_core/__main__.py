@@ -33,6 +33,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--endian", choices=("little", "big"), default="little")
     parser.add_argument("--limit", type=int, default=1000, help="maximum hits reported by --scan")
     parser.add_argument("--unaligned", action="store_true", help="advance --scan one byte at a time")
+    parser.add_argument("--base", default="0", help="hex address of offset 0 for --scan output")
     parser.add_argument("--json", action="store_true", help="JSON output for --scan")
     parser.add_argument("--list-algos", action="store_true", help="print supported algorithms and exit")
     args = parser.parse_args(argv)
@@ -48,6 +49,11 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         if args.scan == "-" and args.wordlist == "-":
             print("--scan and --wordlist cannot both read stdin", file=sys.stderr)
+            return 2
+        try:
+            base = _parse_int(args.base)
+        except ValueError:
+            print(f"{args.base}: not a hex value", file=sys.stderr)
             return 2
         try:
             data = sys.stdin.buffer.read() if args.scan == "-" else Path(args.scan).read_bytes()
@@ -71,9 +77,11 @@ def main(argv: list[str] | None = None) -> int:
                 "path": args.scan,
                 "bits": args.bits,
                 "endian": args.endian,
+                "base": f"0x{base:x}",
                 "hits": [
                     {
-                        "offset": hit.offset,
+                        "offset": base + hit.offset,
+                        "file_offset": hit.offset,
                         "value": f"0x{hit.value:0{8 if args.bits == 32 else 16}x}",
                         "matches": [
                             {
@@ -94,7 +102,7 @@ def main(argv: list[str] | None = None) -> int:
         width = 8 if args.bits == 32 else 16
         for hit in hits:
             labels = ", ".join(f"{m.algo} -> {m.label}" for m in hit.matches)
-            print(f"0x{hit.offset:08x}  0x{hit.value:0{width}x}  {labels}")
+            print(f"0x{base + hit.offset:08x}  0x{hit.value:0{width}x}  {labels}")
         print(f"{len(hits)} hit(s) in {len(data)} bytes", file=sys.stderr)
         return 0
 

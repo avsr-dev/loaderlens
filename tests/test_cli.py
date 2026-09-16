@@ -118,6 +118,29 @@ class ScanCliTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(out)["hits"][0]["offset"], 1)
 
+    def test_scan_base_offsets_output_and_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "table.bin"
+            path.write_bytes(self._blob())
+            code, out, _ = run_cli(
+                ["--scan", str(path), "--algo", "ror13_add", "--base", "0x401000", "--json"]
+            )
+            self.assertEqual(code, 0)
+            payload = json.loads(out)
+            self.assertEqual(payload["base"], "0x401000")
+            self.assertEqual(payload["hits"][0]["offset"], 0x401004)
+            self.assertEqual(payload["hits"][0]["file_offset"], 4)
+            code, text, _ = run_cli(
+                ["--scan", str(path), "--algo", "ror13_add", "--base", "0x401000"]
+            )
+        self.assertEqual(code, 0)
+        self.assertIn("0x00401004", text)
+
+    def test_scan_invalid_base_exits_2(self):
+        code, _, err = run_cli(["--scan", "x.bin", "--base", "nope"])
+        self.assertEqual(code, 2)
+        self.assertIn("not a hex value", err)
+
     def test_scan_limit(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "table.bin"

@@ -43,7 +43,7 @@ $ python -m loaderlens_core --scan table.bin --algo ror13_add
 2 hit(s) in 16 bytes
 ```
 
-Options: `--bits 64`, `--endian big`, `--limit N`, `--json`, and `-` as the path to read stdin. The window advances by the word size by default; pass `--unaligned` when the table starts at an odd offset (one byte at a time, slower).
+Options: `--bits 64`, `--endian big`, `--limit N`, `--json`, and `-` as the path to read stdin. The window advances by the word size by default; pass `--unaligned` when the table starts at an odd offset (one byte at a time, slower). `--base 0x401000` adds the dump's virtual address to each printed offset; JSON keeps both `offset` (based) and `file_offset`.
 
 ## Hashes
 
