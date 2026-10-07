@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `--dll kernel32` restricts scan and lookup results to one DLL.
 - `--scan --base 0x401000` rebases reported offsets to the dump address.
 - `scan_blob(..., unaligned=True)` and `--scan --unaligned` scan at one-byte
   stride for tables that do not start on a word boundary.

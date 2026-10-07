@@ -54,6 +54,33 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("not a hex value", err)
 
+    def test_dll_filter_limits_matches(self):
+        value = ror13_add("VirtualAlloc")
+        code, out, _ = run_cli([hex(value), "--algo", "ror13_add", "--dll", "ntdll"])
+        self.assertEqual(code, 0)
+        self.assertIn("no match", out)
+        code, out, _ = run_cli(
+            [hex(ror13_add("NtAllocateVirtualMemory")), "--algo", "ror13_add", "--dll", "ntdll"]
+        )
+        self.assertEqual(code, 0)
+        self.assertIn("ntdll.dll!NtAllocateVirtualMemory", out)
+
+    def test_scan_dll_filter(self):
+        blob = struct.pack("<I", ror13_add("VirtualAlloc"))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "table.bin"
+            path.write_bytes(blob)
+            code, out, _ = run_cli(
+                ["--scan", str(path), "--algo", "ror13_add", "--dll", "kernel32", "--json"]
+            )
+            self.assertEqual(code, 0)
+            self.assertEqual(len(json.loads(out)["hits"]), 1)
+            code, out, _ = run_cli(
+                ["--scan", str(path), "--algo", "ror13_add", "--dll", "winhttp", "--json"]
+            )
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out)["hits"], [])
+
     def test_wordlist_from_stdin(self):
         value = ror13_add("my_custom_loader_fn")
         with mock.patch("sys.stdin", io.StringIO("custom.dll!my_custom_loader_fn\n")):

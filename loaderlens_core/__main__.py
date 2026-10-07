@@ -22,6 +22,17 @@ def _parse_int(text: str) -> int:
     return int(cleaned, 16)
 
 
+def _filter_dll(
+    entries: list[tuple[str, str]], dll: str | None
+) -> list[tuple[str, str]]:
+    if not dll:
+        return entries
+    wanted = dll.strip().lower()
+    if not wanted.endswith(".dll"):
+        wanted = f"{wanted}.dll"
+    return [(entry_dll, name) for entry_dll, name in entries if entry_dll.lower() == wanted]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m loaderlens_core")
     parser.add_argument("values", nargs="*", help="hash values to resolve (hex, 0x optional)")
@@ -34,6 +45,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int, default=1000, help="maximum hits reported by --scan")
     parser.add_argument("--unaligned", action="store_true", help="advance --scan one byte at a time")
     parser.add_argument("--base", default="0", help="hex address of offset 0 for --scan output")
+    parser.add_argument("--dll", help="only index exports from this DLL (e.g. kernel32.dll)")
     parser.add_argument("--json", action="store_true", help="JSON output for --scan")
     parser.add_argument("--list-algos", action="store_true", help="print supported algorithms and exit")
     args = parser.parse_args(argv)
@@ -61,7 +73,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{args.scan}: {exc}", file=sys.stderr)
             return 2
         extra = load_wordlist(args.wordlist) if args.wordlist else None
-        table = build_table(entries_with_extra(extra), algos=args.algo)
+        entries = _filter_dll(entries_with_extra(extra), args.dll)
+        table = build_table(entries, algos=args.algo)
         hits = list(
             scan_blob(
                 data,
@@ -119,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     extra = load_wordlist(args.wordlist) if args.wordlist else None
-    table = build_table(entries_with_extra(extra))
+    table = build_table(_filter_dll(entries_with_extra(extra), args.dll), algos=args.algo)
     status = 0
     for raw in args.values:
         try:
