@@ -11,6 +11,7 @@ import json
 import sys
 from pathlib import Path
 
+from . import __version__
 from .hashes import HASH_SPECS, build_table, compute, scan_blob
 from .winapi import entries_with_extra, load_wordlist
 
@@ -35,6 +36,7 @@ def _filter_dll(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m loaderlens_core")
+    parser.add_argument("--version", action="version", version=f"loaderlens {__version__}")
     parser.add_argument("values", nargs="*", help="hash values to resolve (hex, 0x optional)")
     parser.add_argument("--name", help="print every algorithm's hash for this API name")
     parser.add_argument("--wordlist", help="extra API names, one per line (Name or dll!Name)")
